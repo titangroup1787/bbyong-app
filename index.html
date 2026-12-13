@@ -515,7 +515,7 @@ const CATS=['전체','룸살롱','퍼블릭','셔츠룸','노래바','단란주�
 const CATRANK={'룸살롱':0,'퍼블릭':1,'셔츠룸':2,'노래바':3,'단란주점':4,'라운지':5};
 const CHAR={'라운지':'dalto.png','룸살롱':'dalto.png','퍼블릭':'dalto.png','단란주점':'dalto.png','셔츠룸':'dalto.png','노래바':'yaong.png'};
 const charOf=c=>CHAR[c]||'byong.png';
-function phoStyle(v,ix){return v.photo?`background:linear-gradient(180deg,rgba(10,6,16,.12),rgba(10,6,16,.62)),url('${v.photo}');background-size:cover;background-position:center`:`background:${PHC[ix%PHC.length]}`;}
+function phoStyle(v,ix){return v.photo?`background:linear-gradient(180deg,rgba(10,6,16,.12),rgba(10,6,16,.62)),url('${v.photo}');background-size:cover;background-position:center`:`background:${catBg(v)}`;}
 let REGIONS=[];// 데이터에서 자동 구성
 const MODES=['도보','자동차','대중교통'];
 const CHARS=[['뿅이','#FF5CAA'],['취냥이','#C04A86'],['밤올빼미','#8A6FD0'],['달토끼','#6A6FD0'],['네온곰','#9A5CC0'],['보라','#4A4560']];
@@ -567,7 +567,7 @@ function renderHome(){
  const best=show.filter(v=>v.best).sort((a,b)=>((a.photo?0:1)-(b.photo?0:1))||((CATRANK[a.cat]??9)-(CATRANK[b.cat]??9))||((b.phone?1:0)-(a.phone?1:0))), rest=show.filter(v=>!v.best);
  let h='';
  if(best.length){h+=`<div class="sect p">🔥 ${state.region} · 이번 주 인기 베스트</div><div class="list">`;
-  best.forEach((v,ix)=>{const i=V.indexOf(v);h+=`<div class="paid" onclick="openV(${i})"><div class="pho" style="${phoStyle(v,ix)}"><span class="rankb">${ix+1}</span><span class="evt">이번 주 인기</span></div><div class="pbody"><div class="pnm">${v.n}</div><div class="pmt">${v.cat} · ${v.dong} · <span class="liv">영업중</span>${v.phone?' · '+v.phone:''}</div></div></div>`;});
+  best.forEach((v,ix)=>{const i=V.indexOf(v);const ac=catAcc(v);const np=!v.photo;h+=`<div class="paid" onclick="openV(${i})"><div class="pho" style="${phoStyle(v,ix)}">${np?`<span style="position:absolute;right:16px;top:50%;transform:translateY(-50%);text-align:right;line-height:1.08"><span style="display:block;font-size:27px;font-weight:800;letter-spacing:-.6px;color:rgba(255,255,255,.94)">${v.cat}</span><span style="display:block;margin-top:5px;font-size:9px;font-weight:800;letter-spacing:5px;color:${ac}">BBYONG</span></span><span style="position:absolute;right:16px;bottom:14px;width:30px;height:2px;border-radius:2px;background:${ac};opacity:.9"></span>`:''}<span class="rankb">${ix+1}</span><span class="evt">이번 주 인기</span></div><div class="pbody"><div class="pnm">${v.n}</div><div class="pmt">${v.cat} · ${v.dong} · <span class="liv">영업중</span>${v.phone?' · '+v.phone:''}</div></div></div>`;});
   h+='</div>';}
  if(rest.length){h+=`<div class="sect g">주변 업소 · 공개정보 (${rest.length})</div><div class="list">`;
   rest.forEach(v=>{const i=V.indexOf(v);h+=`<div class="free" onclick="openV(${i})"><div class="fth"><img src="${charOf(v.cat)}"></div><div><div class="fnm">${v.n}</div><div class="fmt">${v.cat} · ${v.dong}${v.phone?' · '+v.phone:''}</div><div class="own" onclick="event.stopPropagation();go('register')">사장님이세요? 무료 등록 ›</div></div></div>`;});
@@ -639,6 +639,9 @@ function openRec(){closeRec();openV(recIdx);}
 let tmr;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(tmr);tmr=setTimeout(()=>t.classList.remove('show'),1800);}
 /* 실제 업소 로드 (byong_venues.json) */
 const PHC=['#3a2740','#2a2e4a','#3a2a2a','#2b3a33','#33294a','#2a3340'];
+const CATACC={'룸살롱':'#c9a23e','퍼블릭':'#d14ad0','셔츠룸':'#4a9ad0','노래바':'#e0518a','단란주점':'#d0567a','라운지':'#3ec0a0'};
+function catAcc(v){return CATACC[v.cat]||'#8a6ad0';}
+function catBg(v){const a=catAcc(v);return `radial-gradient(135% 105% at 84% 10%, ${a}3d, transparent 54%), linear-gradient(165deg,#16111d,#0b0810)`;}
 let VLOADED=false;
 function promoteBest(){const regs=[...new Set(V.map(v=>v.region))];regs.forEach(r=>{const inR=V.filter(v=>v.region===r);const ranked=inR.slice().sort((a,b)=>((a.photo?0:1)-(b.photo?0:1))||((CATRANK[a.cat]??9)-(CATRANK[b.cat]??9))||((b.phone?1:0)-(a.phone?1:0)));ranked.slice(0,5).forEach(v=>v.best=true);});}
 function _applyVenues(list){list.forEach(v=>{v.paid=false;v.dist=(0.3+Math.random()*2.6).toFixed(1)+'km';V.push(v);});REGIONS=[...new Set(V.map(v=>v.region))].map(r=>[r,'']);if(REGIONS.length)state.region=REGIONS.some(([r])=>r===state.region)?state.region:REGIONS[0][0];promoteBest();VLOADED=true;if(document.getElementById('home').classList.contains('active')){renderHome();showRec();}}
