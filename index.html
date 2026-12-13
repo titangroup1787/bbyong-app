@@ -1,0 +1,663 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>뿅 BBYONG · 프로토타입</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#15131F">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="뿅">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+  @font-face{font-family:'Jua';src:url('jua.ttf') format('truetype');font-display:swap}
+  :root{--bg:#15131F;--card:#211d30;--card2:#2a2540;--pink:#FF5CAA;--ink:#FAFAFA;--mut:#9A94A8;--dim:#6a6478;--line:rgba(255,255,255,.08);--sans:system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased;font-family:var(--sans);-webkit-tap-highlight-color:transparent}
+  html,body{background:var(--bg)}
+  body{display:flex;justify-content:center;min-height:100vh}
+  .app{width:100%;max-width:430px;min-height:100vh;background:var(--bg);position:relative;overflow:hidden;color:var(--ink)}
+  .sb{display:flex;justify-content:space-between;align-items:center;padding:12px 20px 4px;font-size:12px;font-weight:700}
+  .screen{display:none;flex-direction:column;min-height:100vh;padding-bottom:20px}
+  .screen.active{display:flex}
+  .pad{padding:0 22px}
+  .grow{flex:1}
+  .btn{height:54px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;cursor:pointer;border:none;width:100%}
+  .btn.pink{background:var(--pink);color:#1a1020}
+  .btn.ghost{background:var(--card2);color:#fff}
+  .ulink{text-align:center;font-size:13px;color:var(--mut);text-decoration:underline;margin-top:14px;cursor:pointer}
+  .ctr{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center}
+  .h{font-size:23px;font-weight:900;line-height:1.3;letter-spacing:-.4px}
+  .sub{font-size:14px;color:var(--mut);line-height:1.6;margin-top:12px}
+  .back{font-size:22px;padding:10px 20px 4px;cursor:pointer;width:max-content}
+
+  /* intro */
+  #intro{align-items:center;text-align:center}
+  .kicker{font-size:12px;letter-spacing:5px;color:var(--mut);font-weight:700;margin-top:150px}
+  .logo{font-family:'Jua';font-size:118px;line-height:.82;color:var(--pink);margin-top:34px;transform-origin:bottom center}
+  .wm{font-weight:900;font-size:15px;letter-spacing:7px;margin-top:4px}
+  .tag{margin-top:26px;font-size:20px;font-weight:800;line-height:1.45}
+  .tag b{color:var(--pink)}
+  .m4{animation:m4 3s 1}
+  @keyframes m4{0%{transform:translateY(-340px) scale(1);opacity:0;animation-timing-function:cubic-bezier(.45,0,.9,.5)}8%{opacity:1}28%{transform:translateY(0) scale(1);animation-timing-function:ease-out}36%{transform:scaleX(1.18) scaleY(.82)}44%{transform:scaleX(.9) scaleY(1.12)}52%{transform:scaleX(1.08) scaleY(.94)}60%{transform:scaleX(.97) scaleY(1.04)}68%{transform:scaleX(1.02) scaleY(.99)}76%{transform:scale(1)}100%{transform:scale(1)}}
+
+  .badge{width:92px;height:92px;border-radius:50%;background:rgba(255,92,170,.14);border:2px solid var(--pink);display:flex;align-items:center;justify-content:center;font-family:'Jua';font-size:42px;color:var(--pink);margin-bottom:24px}
+  .pin{width:56px;height:56px;background:var(--pink);border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;margin-bottom:24px}
+  .scrchar{height:160px;width:auto;display:block;margin:0 auto 20px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.4))}
+  .pin::after{content:"";width:22px;height:22px;border-radius:50%;background:var(--bg)}
+  .tgl{width:76px;height:42px;border-radius:22px;background:#39344a;position:relative;margin:20px 0 6px;transition:.25s;cursor:pointer}
+  .tgl::after{content:"";position:absolute;top:4px;left:4px;width:34px;height:34px;border-radius:50%;background:#fff;transition:.25s}
+  .tgl.on{background:var(--pink)}.tgl.on::after{left:38px}
+  .tst{font-size:12px;font-weight:800;letter-spacing:1px;color:var(--mut)}.tst.on{color:var(--pink)}
+
+  /* region */
+  .ritem{display:flex;justify-content:space-between;align-items:center;padding:16px 4px;border-bottom:1px solid var(--line);font-size:16px;font-weight:600;cursor:pointer}
+  .ritem .c{color:var(--dim);font-size:13px}
+  .ritem.cur{color:var(--pink);font-weight:800}
+
+  /* home */
+  .htop{display:flex;align-items:center;justify-content:space-between;padding:6px 22px 10px}
+  .blogo{font-family:'Jua';font-size:30px;color:var(--pink);line-height:1}
+  .rloc{font-size:14px;font-weight:800;cursor:pointer}.rloc span{color:var(--mut);font-size:11px}
+  .chips{display:flex;gap:7px;padding:0 22px 12px;overflow-x:auto}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{white-space:nowrap;font-size:12.5px;font-weight:700;padding:7px 13px;border-radius:16px;background:var(--card);color:#c3bdd0;cursor:pointer}
+  .chip.on{background:var(--pink);color:#1a1020}
+  .sect{font-size:11px;font-weight:800;letter-spacing:1px;padding:4px 22px 8px}
+  .sect.p{color:var(--pink)}.sect.g{color:var(--dim)}
+  .list{padding:0 22px}
+  .paid{border-radius:16px;overflow:hidden;background:var(--card);border:1px solid rgba(255,92,170,.4);margin-bottom:12px;cursor:pointer}
+  .pho{height:120px;position:relative}
+  .evt{position:absolute;left:10px;top:10px;background:var(--pink);color:#1a1020;font-size:10px;font-weight:800;padding:4px 8px;border-radius:6px}
+  .adtag{position:absolute;right:10px;top:10px;background:rgba(0,0,0,.5);color:#fff;font-size:10px;font-weight:800;padding:4px 7px;border-radius:6px}
+  .rankb{position:absolute;left:10px;bottom:10px;width:27px;height:27px;border-radius:50%;background:var(--pink);color:#17101a;font-size:14px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+  .pbody{padding:11px 13px 13px}
+  .pnm{font-size:16px;font-weight:800;display:flex;align-items:center;gap:7px}
+  .vf{font-size:10px;font-weight:800;color:#06140d;background:#49e39a;padding:2px 6px;border-radius:5px}
+  .pmt{font-size:12.5px;color:var(--mut);margin-top:4px;font-weight:600}
+  .liv{color:var(--pink);font-weight:800}
+  .free{display:flex;gap:11px;align-items:center;background:#1a1726;border:1px solid var(--line);border-radius:13px;padding:11px 12px;margin-bottom:8px;cursor:pointer}
+  .fth{width:46px;height:46px;border-radius:12px;background:#272336;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .fth img{width:40px;height:40px;object-fit:contain}
+  .appicon{width:58px;height:58px;border-radius:15px;background:#15131F;overflow:hidden;position:relative;margin:6px auto 4px}
+  .appicon .ap{position:absolute;width:38px;height:38px;left:10px;top:7.5px;background:var(--pink);border-radius:50% 50% 50% 0;transform:rotate(-45deg)}
+  .appicon .ah{position:absolute;width:26px;height:26px;left:16px;top:11.5px;background:#15131F;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1.5px rgba(0,0,0,.5)}
+  .appicon .ah img{position:absolute;width:31px;left:-2.5px;top:3.5px;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.6));transform-origin:50% 64%;animation:rock 2.2s ease-in-out infinite}
+  @keyframes rock{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-9deg)}}
+  .introstage{position:relative;width:200px;height:100px;margin:6px auto 2px;display:flex;align-items:flex-end;justify-content:center}
+  .introstage .introchar{height:78px;width:auto;display:block;transform-origin:50% 100%;position:relative;z-index:1}
+  .bigb{font-family:'Jua';font-size:84px;color:var(--pink);line-height:.8;text-align:center;margin:10px auto 2px}
+  .ishadow{position:absolute;left:50%;bottom:2px;width:82px;height:13px;background:rgba(0,0,0,.4);border-radius:50%;transform:translateX(-50%);z-index:0}
+  .pops{position:absolute;left:50%;top:20px;width:0;height:0;opacity:0;z-index:2}
+  .pop{position:absolute;width:3.5px;height:12px;background:var(--pink);border-radius:3px;left:-1.75px;top:-6px}
+  .introstage.go .introchar{animation:springUp .82s cubic-bezier(.22,1,.36,1) both}
+  .introstage.go .ishadow{animation:shadowAnim .82s cubic-bezier(.22,1,.36,1) both}
+  .introstage.go .pops{animation:popFlash .82s ease-out both}
+  @keyframes springUp{0%{transform:translateY(150px) scaleX(1.08) scaleY(.82);opacity:0}18%{opacity:1}50%{transform:translateY(-22px) scaleX(.95) scaleY(1.07)}68%{transform:translateY(0) scaleX(1.04) scaleY(.96)}82%{transform:translateY(-7px) scaleX(.99) scaleY(1.02)}100%{transform:translateY(0) scale(1)}}
+  @keyframes shadowAnim{0%{transform:translateX(-50%) scaleX(1.5);opacity:.12}50%{transform:translateX(-50%) scaleX(.5);opacity:.5}68%{transform:translateX(-50%) scaleX(1.05);opacity:.42}100%{transform:translateX(-50%) scaleX(1);opacity:.4}}
+  @keyframes popFlash{0%,42%{opacity:0;transform:scale(.3)}57%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.35)}}
+  .stars{position:absolute;inset:0;z-index:0;pointer-events:none;background-repeat:no-repeat;background-image:
+    radial-gradient(1.6px 1.6px at 12% 16%,rgba(255,255,255,.55),transparent),
+    radial-gradient(1.4px 1.4px at 26% 40%,rgba(255,255,255,.4),transparent),
+    radial-gradient(1.5px 1.5px at 44% 22%,rgba(255,255,255,.5),transparent),
+    radial-gradient(1.3px 1.3px at 62% 34%,rgba(255,255,255,.4),transparent),
+    radial-gradient(1.6px 1.6px at 78% 18%,rgba(255,255,255,.5),transparent),
+    radial-gradient(1.4px 1.4px at 88% 44%,rgba(255,255,255,.4),transparent),
+    radial-gradient(1.5px 1.5px at 16% 62%,rgba(255,255,255,.45),transparent),
+    radial-gradient(1.3px 1.3px at 36% 76%,rgba(255,255,255,.35),transparent),
+    radial-gradient(1.5px 1.5px at 54% 66%,rgba(255,255,255,.4),transparent),
+    radial-gradient(1.4px 1.4px at 72% 80%,rgba(255,255,255,.4),transparent),
+    radial-gradient(1.6px 1.6px at 84% 70%,rgba(255,255,255,.45),transparent),
+    radial-gradient(1.3px 1.3px at 30% 10%,rgba(255,255,255,.35),transparent);animation:twinkleField 4s ease-in-out infinite}
+  @keyframes twinkleField{0%,100%{opacity:.72}50%{opacity:1}}
+  #intro{position:relative}
+  .tw{position:absolute;border-radius:50%;background:#fff;z-index:0;animation:blink 2.4s ease-in-out infinite}
+  @keyframes blink{0%,100%{opacity:.2;transform:scale(.55)}50%{opacity:1;transform:scale(1.3)}}
+  .meteor{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;z-index:0;opacity:0;box-shadow:0 0 6px 1px rgba(255,255,255,.8);animation:shoot 5.5s linear infinite}
+  .meteor::after{content:"";position:absolute;right:2px;top:.5px;width:92px;height:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85));transform-origin:right center;transform:rotate(35deg)}
+  @keyframes shoot{0%{transform:translate(0,0);opacity:0}6%{opacity:1}32%{opacity:1}45%{transform:translate(265px,186px);opacity:0}100%{transform:translate(265px,186px);opacity:0}}
+  #intro .sb,#intro .kicker,#intro .appicon,#intro .introstage,#intro .bigb,#intro .wm,#intro .tag,#intro .pad,#intro .sub{position:relative;z-index:2}
+  #wm span{transition:color .18s}
+  #wm span.on{color:var(--pink)}
+  /* 위치 찾는 중 로딩 */
+  #loading{align-items:center;justify-content:center;position:relative}
+  .loadbox{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center}
+  .pulse{position:absolute;left:50%;top:60px;width:300px;height:300px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(255,92,170,.42),transparent 70%);border-radius:50%;animation:pulse 1.5s ease-in-out infinite;z-index:1}
+  @keyframes pulse{0%,100%{transform:translate(-50%,-50%) scale(.72);opacity:.4}50%{transform:translate(-50%,-50%) scale(1.12);opacity:.85}}
+  .loadchar{width:128px;position:relative;z-index:2;animation:bob 1.3s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+  .dots{display:flex;gap:9px;margin-top:20px;z-index:2}
+  .dots i{width:9px;height:9px;border-radius:50%;background:var(--pink);animation:dot 1s infinite}
+  .dots i:nth-child(2){animation-delay:.16s}.dots i:nth-child(3){animation-delay:.32s}
+  @keyframes dot{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1.25)}}
+  .ltxt{margin-top:24px;font-size:17px;font-weight:700;color:#c3bdd0;text-align:center;line-height:1.5;z-index:2}
+  .ltxt b{color:var(--pink)}
+  .dhero img{height:150px;width:auto}
+  .fnm{font-size:14.5px;font-weight:700;color:#cfc9dc}
+  .fmt{font-size:11.5px;color:var(--dim);margin-top:3px}
+  .own{font-size:10.5px;color:var(--pink);font-weight:700;margin-top:4px}
+  .nb{display:inline-block;font-size:9px;font-weight:800;color:#06140d;background:#49e39a;padding:2px 6px;border-radius:5px;margin-left:7px;vertical-align:middle}
+  .nav{display:flex;border-top:1px solid var(--line);background:rgba(13,12,20,.7);position:sticky;bottom:0}
+  .nav a{flex:1;text-align:center;padding:9px 0 11px;font-size:10.5px;font-weight:600;color:var(--dim);cursor:pointer}
+  .nav a .i{display:block;font-size:19px;margin-bottom:2px}
+  .nav a.on{color:var(--pink)}
+
+  /* detail */
+  #detail{position:relative}
+  .favbtn{position:absolute;top:14px;right:18px;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;z-index:6;cursor:pointer}
+  .favbtn.on{color:var(--pink)}
+  /* 내정보 찜 */
+  .favlist{padding:0 22px}
+  .favitem{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin-bottom:9px}
+  .favitem .fth{width:46px;height:46px;border-radius:12px;background:#272336;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .favitem .fth img{width:40px;height:40px;object-fit:contain}
+  .favitem .fnm{font-size:15px;font-weight:800;display:flex;align-items:center;gap:6px}
+  .favitem .fmt{font-size:12px;color:var(--mut);margin-top:3px;font-weight:600}
+  .reg{font-size:10px;font-weight:800;color:#1a1020;background:var(--pink);padding:2px 7px;border-radius:5px}
+  .favempty{text-align:center;padding:14px 22px 20px}
+  .favempty img{width:100px;opacity:.9}
+  .favempty div{font-size:13px;color:var(--mut);font-weight:600;margin-top:8px}
+  .dhero{height:200px;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:13px}
+  .dwrap{padding:0 22px}
+  .dnm{font-size:24px;font-weight:900;letter-spacing:-.4px;display:flex;align-items:center;gap:8px}
+  .dmt{font-size:14px;color:var(--mut);margin-top:6px;font-weight:700}
+  .drow{display:flex;font-size:14px;margin-top:12px;color:#c8c3d6}
+  .drow .k{width:64px;color:var(--mut);font-weight:600}.drow .v{font-weight:700}
+  .dbtns{display:flex;gap:11px;margin-top:20px}
+  .dbtns .btn{height:52px}
+  .job{display:flex;align-items:center;justify-content:space-between;background:rgba(255,92,170,.1);border:1px solid rgba(255,92,170,.3);border-radius:14px;padding:14px 16px;margin-top:16px}
+  .job .jt{color:var(--pink);font-size:15px;font-weight:800}.job .js{color:var(--mut);font-size:12px;margin-top:2px}
+  .owner{margin-top:20px;background:var(--pink);border-radius:16px;padding:16px}
+  .owner .ot{color:#fff;font-size:16px;font-weight:800}
+  .owner .os{color:#ffe3f1;font-size:12.5px;margin:6px 0 12px;line-height:1.45}
+  .owner .ob{background:#15131f;color:#fff;font-size:13.5px;font-weight:800;text-align:center;padding:11px;border-radius:11px;cursor:pointer}
+
+  /* plans */
+  .plan{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 16px;margin-bottom:12px}
+  .plan.pro{border-color:var(--pink);background:#241a2c}
+  .plan.excl{border:2px solid var(--pink);background:#331a2b}
+  .scar{background:rgba(255,92,170,.12);border:1px solid rgba(255,92,170,.4);border-radius:12px;padding:10px 14px;font-size:13px;color:#e8c6d9;font-weight:600;margin-bottom:14px}
+  .scar b{color:var(--pink);font-weight:800}
+  .pltop{display:flex;justify-content:space-between;align-items:baseline}
+  .plname{font-size:16px;font-weight:800}
+  .plprice{font-size:16px;font-weight:900;color:var(--pink)}.plprice b{font-size:12px;color:var(--mut);font-weight:600}
+  .feat{font-size:13px;color:#c8c3d6;margin-top:10px;line-height:1.85;font-weight:500}
+  .feat .c{color:var(--pink);font-weight:900;margin-right:6px}.feat .x{color:#4a4560;font-weight:900;margin-right:6px}
+  .hl{color:var(--pink);font-weight:800}
+  /* map */
+  .seg{display:flex;background:var(--card);border-radius:12px;padding:4px;margin:4px 22px 12px}
+  .seg div{flex:1;text-align:center;font-size:13px;font-weight:700;color:var(--mut);padding:9px 0;border-radius:9px;cursor:pointer}
+  .seg div.on{background:var(--pink);color:#1a1020}
+  .mapbox{margin:0 22px 12px;height:190px;border-radius:16px;background:#1a1726;border:1px solid var(--line);position:relative;overflow:hidden}
+  .road{position:absolute;background:#241f33}
+  .mpin{position:absolute;width:13px;height:13px;background:var(--pink);border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:1px solid #1a1020}
+  .mpin.me{background:#fff;border-radius:50%;width:15px;height:15px}
+  .mlbl{position:absolute;font-size:10px;font-weight:800;color:#fff;background:rgba(0,0,0,.5);padding:2px 6px;border-radius:5px;white-space:nowrap;transform:translateX(-50%)}
+  .pfilter{display:flex;align-items:center;gap:9px;margin:0 22px 12px;font-size:13.5px;font-weight:700;color:#c3bdd0;cursor:pointer}
+  .pck{width:40px;height:23px;border-radius:12px;background:#2a2540;position:relative;flex:none;transition:.2s}
+  .pck.on{background:var(--pink)}
+  .pck b{position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;background:#fff;transition:.2s}
+  .pck.on b{left:19px}
+  .mrow{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 22px 10px}
+  .mrow .mi{flex:1;min-width:0}
+  .mrow .mn{font-size:15px;font-weight:800;display:flex;align-items:center;gap:6px}
+  .mrow .mm{font-size:12px;color:var(--mut);margin-top:3px;font-weight:600}
+  .pkb{font-size:10px;font-weight:800;color:#06140d;background:#49e39a;padding:2px 6px;border-radius:5px;flex:none}
+  .mtime{text-align:right;flex:none}
+  .mtime .tt{font-size:17px;font-weight:900;color:var(--pink);line-height:1}
+  .mtime .mbtns{display:flex;flex-direction:column;gap:6px;margin-top:8px;align-items:flex-end}
+  .mtime .tg{font-size:11px;color:#cfc9dc;font-weight:800;background:#2a2540;padding:6px 12px;border-radius:8px;cursor:pointer}
+  .mtime .tgc{font-size:11px;color:#1a1020;font-weight:800;background:var(--pink);padding:6px 12px;border-radius:8px;cursor:pointer}
+  /* 내정보 캐릭터 */
+  .pfhd{font-size:21px;font-weight:900;padding:8px 22px 2px}
+  .pfsub{font-size:13px;color:var(--mut);padding:0 22px 18px;font-weight:600}
+  .cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 10px;padding:0 22px}
+  .cchar{text-align:center;cursor:pointer}
+  .cav{width:84px;height:84px;border-radius:50%;margin:0 auto;position:relative;border:3px solid transparent;display:flex;align-items:center;justify-content:center;background:#1a1726}
+  .cchar.on .cav{border-color:var(--pink)}
+  .face{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;gap:10px}
+  .eye{width:9px;height:9px;border-radius:50%;background:#fff}
+  .cnm{font-size:12.5px;font-weight:700;color:#c3bdd0;margin-top:9px}
+  .cchar.on .cnm{color:var(--pink)}
+  .cchk{position:absolute;right:-2px;bottom:-2px;width:24px;height:24px;border-radius:50%;background:var(--pink);color:#1a1020;font-size:13px;font-weight:900;display:none;align-items:center;justify-content:center}
+  .cchar.on .cchk{display:flex}
+  /* 파트너 인트라넷 */
+  .psum{background:var(--pink);border-radius:18px;padding:17px 20px;color:#17101a;font-weight:700;font-size:13px;margin-bottom:6px}
+  .psum b{font-size:30px;font-weight:900;display:block;margin:4px 0 6px}
+  .psum span{font-size:12.5px;color:#3a1428;font-weight:700}
+  .pfhd2{font-size:15px;font-weight:800;color:var(--ink);margin:18px 0 10px;display:flex;align-items:center;gap:8px}
+  .pfhd2 span{font-size:11px;font-weight:700;color:var(--mut);background:var(--card);padding:3px 9px;border-radius:10px}
+  .slot,.salerow{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:9px}
+  .sn,.srn{font-size:14.5px;font-weight:800}
+  .sm,.srm{font-size:12px;color:var(--mut);margin-top:3px;font-weight:600}
+  .sm b{color:var(--pink)}
+  .sgo{font-size:12px;font-weight:800;color:#1a1020;background:var(--pink);padding:8px 15px;border-radius:9px;cursor:pointer;flex:none}
+  .stat{font-size:11px;font-weight:800;padding:4px 10px;border-radius:8px;flex:none}
+  .stat.done{background:#49e39a;color:#06140d}
+  .stat.prog{background:#2a2540;color:#c3bdd0}
+  .stat.dup{background:#ff6b6b;color:#2a0b0b}
+  /* 업소 등록 폼 */
+  .frm{display:flex;flex-direction:column;gap:15px}
+  .fld{display:flex;flex-direction:column;gap:7px}
+  .flb{font-size:13px;font-weight:800;color:#d4cfe0}
+  .flb b{color:var(--pink)}
+  .fin,.fsel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink);font-size:14px;font-family:inherit;width:100%;outline:none;-webkit-appearance:none;appearance:none}
+  .fin:focus,.fsel:focus{border-color:var(--pink)}
+  .fin::placeholder{color:#6a6478}
+  .fsel{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' stroke='%239A94A8' stroke-width='2' fill='none'/></svg>");background-repeat:no-repeat;background-position:right 14px center}
+  .frow{display:flex;gap:8px}
+  .fchips{display:flex;flex-wrap:wrap;gap:7px}
+  .fchip{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:8px 14px;font-size:13px;font-weight:700;color:#cfc9dc;cursor:pointer}
+  .fchip.on{background:var(--pink);color:#17101a;border-color:var(--pink)}
+  .fup{background:var(--card2);border:1px dashed rgba(255,255,255,.2);border-radius:12px;padding:20px;text-align:center;color:var(--mut);font-size:13px;font-weight:700;cursor:pointer}
+  .fhint{font-size:11.5px;color:var(--mut);font-weight:600}
+  .fhint.lk{color:var(--pink);cursor:pointer}
+  /* 혜택/쿠폰 */
+  .cpn{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px dashed rgba(255,92,170,.45);border-radius:14px;padding:13px 15px;margin-bottom:9px}
+  .cpt{font-size:14.5px;font-weight:800}
+  .cpd{font-size:12px;color:var(--mut);margin-top:3px;font-weight:600}
+  .cpu{font-size:12px;font-weight:800;color:#1a1020;background:var(--pink);padding:7px 14px;border-radius:9px;cursor:pointer;flex:none}
+  /* 추천 팝업 */
+  .recpop{position:fixed;inset:0;background:rgba(10,9,16,.78);display:none;align-items:center;justify-content:center;z-index:60;padding:0 28px}
+  .recpop.on{display:flex}
+  .reccard{width:100%;max-width:330px;background:var(--card2);border:1px solid var(--line);border-radius:22px;padding:18px;position:relative;animation:popin .35s cubic-bezier(.22,1,.36,1)}
+  @keyframes popin{0%{transform:translateY(22px) scale(.92);opacity:0}100%{transform:none;opacity:1}}
+  .recchar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .recchar img{height:68px;width:auto}
+  .bubble{background:#fff;color:#1a1020;font-weight:800;font-size:15px;padding:9px 14px;border-radius:14px 14px 14px 3px}
+  .reclabel{font-size:11px;font-weight:800;color:var(--pink);letter-spacing:1px;margin-bottom:8px}
+  .recvenue{background:var(--bg);border:1px solid rgba(255,92,170,.4);border-radius:14px;overflow:hidden;cursor:pointer}
+  .recph{height:96px;position:relative}
+  .hot{position:absolute;left:10px;top:10px;background:var(--pink);color:#1a1020;font-size:10px;font-weight:800;padding:3px 8px;border-radius:6px}
+  .recbd{padding:10px 13px}
+  .recnm{font-size:15px;font-weight:800;display:flex;gap:6px;align-items:center}
+  .recmt{font-size:12px;color:var(--mut);margin-top:3px;font-weight:600}
+  .recbtns{display:flex;gap:10px;margin-top:13px}
+  .recbtns .btn{height:46px}
+  .toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:#2a2540;color:#fff;font-size:13px;font-weight:700;padding:11px 18px;border-radius:30px;opacity:0;transition:.3s;pointer-events:none;z-index:50}
+  .toast.show{opacity:1}
+</style></head>
+<body><div class="app">
+
+  <!-- 1 인트로 -->
+  <section class="screen active" id="intro">
+    <div class="stars"></div>
+    <div class="tw" style="width:3px;height:3px;left:18%;top:11%;animation-delay:0s"></div>
+    <div class="tw" style="width:2px;height:2px;left:72%;top:18%;animation-delay:.6s"></div>
+    <div class="tw" style="width:3px;height:3px;left:33%;top:28%;animation-delay:1.1s"></div>
+    <div class="tw" style="width:2px;height:2px;left:85%;top:36%;animation-delay:1.7s"></div>
+    <div class="tw" style="width:2.5px;height:2.5px;left:11%;top:44%;animation-delay:.35s"></div>
+    <div class="tw" style="width:2px;height:2px;left:60%;top:52%;animation-delay:1.4s"></div>
+    <div class="meteor" style="left:4%;top:7%;animation-delay:1.2s"></div>
+    <div class="meteor" style="left:44%;top:3%;animation-delay:3.8s"></div>
+    <div class="sb"><span>11:42</span><span>●●● ■</span></div>
+    <div class="kicker">가까운 밤 가이드</div>
+    <div class="grow"></div>
+    <div class="introstage go" id="introLogo">
+      <img class="introchar" src="byong_pop.png" alt="뿅이">
+      <div class="ishadow"></div>
+      <div class="pops">
+        <div class="pop" style="transform:rotate(0deg) translateY(-40px)"></div>
+        <div class="pop" style="transform:rotate(45deg) translateY(-40px)"></div>
+        <div class="pop" style="transform:rotate(90deg) translateY(-40px)"></div>
+        <div class="pop" style="transform:rotate(135deg) translateY(-40px)"></div>
+        <div class="pop" style="transform:rotate(180deg) translateY(-40px)"></div>
+        <div class="pop" style="transform:rotate(225deg) translateY(-40px)"></div>
+        <div class="pop" style="transform:rotate(270deg) translateY(-40px)"></div>
+        <div class="pop" style="transform:rotate(315deg) translateY(-40px)"></div>
+      </div>
+    </div>
+    <div class="bigb">뿅</div>
+    <div class="wm" id="wm"><span>B</span><span>B</span><span>Y</span><span>O</span><span>N</span><span>G</span></div>
+    <div class="tag">내 위치만 설정하면<br>가까운 업소가 <b>뿅!</b></div>
+    <div class="grow"></div>
+    <div class="appicon"><div class="ap"></div><div class="ah"><img src="byong.png" alt=""></div></div>
+    <div class="pad" style="width:100%"><button class="btn pink" onclick="go('adult')">내 주변 찾기</button></div>
+    <div class="sub" style="margin-bottom:10px">만 19세 이상 이용 가능</div>
+  </section>
+
+  <!-- 위치 찾는 중 로딩 -->
+  <section class="screen" id="loading">
+    <div class="stars"></div>
+    <div class="loadbox">
+      <div class="pulse"></div>
+      <img src="byong.png" class="loadchar" alt="뿅이">
+      <div class="dots"><i></i><i></i><i></i></div>
+      <div class="ltxt">내 위치 설정만 해주시면<br>가까운 업소가 <b>뿅!</b></div>
+    </div>
+  </section>
+
+  <!-- 2 성인인증 -->
+  <section class="screen" id="adult">
+    <div class="sb"><span>11:42</span><span>●●● ■</span></div>
+    <div class="ctr pad">
+      <img class="scrchar" src="byong_cool.png" alt="">
+      <div class="h">만 19세 이상만<br>이용할 수 있어요</div>
+      <div class="sub">청소년 보호를 위해<br>간편 본인인증이 필요해요</div>
+    </div>
+    <div class="pad"><button class="btn pink" onclick="go('loc')">본인인증 하기</button>
+      <div class="ulink" onclick="go('under')">19세 미만이에요</div></div>
+  </section>
+
+  <!-- 2b 이용불가 -->
+  <section class="screen" id="under">
+    <div class="sb"><span>11:42</span><span>●●● ■</span></div>
+    <div class="ctr pad">
+      <div class="h">앗, 아직은<br>이용할 수 없어요</div>
+      <div class="sub">뿅은 만 19세 이상만<br>이용할 수 있는 서비스예요.</div>
+    </div>
+    <div class="pad"><button class="btn ghost" onclick="go('adult')">돌아가기</button></div>
+  </section>
+
+  <!-- 3 위치 -->
+  <section class="screen" id="loc">
+    <div class="sb"><span>11:42</span><span>●●● ■</span></div>
+    <div class="ctr pad">
+      <img class="scrchar" src="byong_annae.png" alt="">
+      <div class="h">위치를 켜주세요</div>
+      <div class="tgl" id="tgl" onclick="toggleLoc()"></div>
+      <div class="tst" id="tst">위치 꺼짐</div>
+      <div class="sub">가까운 업소를 보여드리려면<br>위치 권한이 필요해요</div>
+    </div>
+    <div class="pad"><button class="btn pink" onclick="enableLoc()">위치 켜기</button>
+      <div class="ulink" onclick="go('region')">지역 선택</div></div>
+  </section>
+
+  <!-- 3b 지역선택 -->
+  <section class="screen" id="region">
+    <div class="back" onclick="go('loc')">‹</div>
+    <div class="pad"><div class="h" style="font-size:20px;margin-bottom:8px">지역 선택</div>
+      <div id="regionList"></div></div>
+  </section>
+
+  <!-- 4 홈 -->
+  <section class="screen" id="home">
+    <div class="sb"><span>11:42</span><span>●●● ■</span></div>
+    <div class="htop"><div class="blogo">뿅</div><div class="rloc" onclick="go('region')" id="homeLoc">수원 권선구 <span>▾</span></div></div>
+    <div class="chips" id="chips"></div>
+    <div id="homeBody" class="grow"></div>
+    <div class="nav">
+      <a class="on"><span class="i">◎</span>발견</a>
+      <a onclick="go('map')"><span class="i">▦</span>지도</a>
+      <a onclick="toast('구인은 2단계에서 열려요')"><span class="i">◰</span>구인</a>
+      <a onclick="go('profile')"><span class="i">◯</span>내정보</a>
+    </div>
+  </section>
+
+  <!-- 4b 지도 -->
+  <section class="screen" id="map">
+    <div class="sb"><span>11:42</span><span>●●● ■</span></div>
+    <div class="htop"><div class="blogo">뿅</div><div class="rloc" onclick="go('region')" id="mapLoc">수원 영통구 <span>▾</span></div></div>
+    <div class="seg" id="mseg"></div>
+    <div class="mapbox">
+      <div class="road" style="left:0;top:92px;width:100%;height:10px"></div>
+      <div class="road" style="left:148px;top:0;width:10px;height:100%"></div>
+      <div class="mpin me" style="left:150px;top:92px"></div><div class="mlbl" style="left:156px;top:112px">내 위치</div>
+      <div class="mpin" style="left:96px;top:54px"></div><div class="mlbl" style="left:96px;top:34px">블루문</div>
+      <div class="mpin" style="left:232px;top:66px"></div><div class="mlbl" style="left:232px;top:46px">샹제리제</div>
+      <div class="mpin" style="left:198px;top:138px"></div><div class="mlbl" style="left:198px;top:156px">추억의 7080</div>
+    </div>
+    <div class="pfilter" onclick="togPick()"><span class="pck" id="pck"><b></b></span> 픽업 가능 업체만 보기</div>
+    <div id="mapList" class="grow"></div>
+    <div class="nav">
+      <a onclick="go('home')"><span class="i">◎</span>발견</a>
+      <a class="on"><span class="i">▦</span>지도</a>
+      <a onclick="toast('구인은 2단계에서 열려요')"><span class="i">◰</span>구인</a>
+      <a onclick="go('profile')"><span class="i">◯</span>내정보</a>
+    </div>
+  </section>
+
+  <!-- 4c 내정보(캐릭터) -->
+  <section class="screen" id="profile">
+    <div class="sb"><span>11:42</span><span>●●● ■</span></div>
+    <div class="pfhd">내 찜 · 단골</div>
+    <div class="pfsub">하트 누른 가게를 여기 모아봐요</div>
+    <div id="favsec"></div>
+    <div class="pfhd" style="margin-top:18px">내 캐릭터</div>
+    <div class="pfsub">술 취해도 한눈에 — 내 캐릭터를 골라요</div>
+    <div class="cgrid" id="cgrid" style="margin-bottom:16px"></div>
+    <div class="pad"><button class="btn pink" onclick="toast('캐릭터 저장 완료!')">이 캐릭터로 저장</button>
+      <div class="ulink" onclick="go('rewards')">내 혜택·쿠폰 (적립·뽑기) ›</div>
+      <div class="ulink" onclick="go('register')">내 업소 등록하기 ›</div>
+      <div class="ulink" onclick="go('partner')">파트너 센터 (영업·수당) ›</div></div>
+    <div class="nav">
+      <a onclick="go('home')"><span class="i">◎</span>발견</a>
+      <a onclick="go('map')"><span class="i">▦</span>지도</a>
+      <a onclick="toast('구인은 2단계에서 열려요')"><span class="i">◰</span>구인</a>
+      <a class="on"><span class="i">◯</span>내정보</a>
+    </div>
+  </section>
+
+  <!-- 5 상세 -->
+  <section class="screen" id="detail">
+    <div class="back" onclick="go('home')">‹</div>
+    <div id="detailBody"></div>
+  </section>
+
+  <!-- 6 업주 플랜 -->
+  <section class="screen" id="plans">
+    <div class="back" onclick="go('home')">‹ <span style="font-size:15px;font-weight:800">내 업소 홍보</span></div>
+    <div class="pad">
+      <div style="font-size:13px;color:var(--mut);margin:2px 0 12px;line-height:1.5">회색 목록에서 <span class="hl">맨 위 컬러 카드</span>로. <b style="color:#fff">동(洞)마다 자리가 한정</b>돼요.</div>
+      <div class="scar">영통동 · 프리미엄 <b>2/3</b> 찼어요 · 독점 1위 <b>비어있음</b></div>
+      <div class="plan"><div class="pltop"><div class="plname">무료</div><div class="plprice">0원</div></div>
+        <div class="feat"><span class="c">✓</span>공개정보 노출<br><span class="c">✓</span>사진 3장·영업시간 등록<br><span class="x">✗</span>상위노출 · 구인 · 자동홍보</div></div>
+      <div class="plan"><div class="pltop"><div class="plname">베이직</div><div class="plprice">월 3.9만<b>/월</b></div></div>
+        <div class="feat"><span class="c">✓</span>앱 내 <span class="hl">상위노출</span>(프리미엄 아래) + 사진 무제한<br><span class="c">✓</span>인증배지 · 전화/예약 버튼<br><span class="c">✓</span>조회·전화 클릭 통계</div></div>
+      <div class="plan pro"><div class="pltop"><div class="plname">프리미엄 <span class="vf" style="background:var(--pink);color:#1a1020">추천</span></div><div class="plprice">월 9.9만<b>/월</b></div></div>
+        <div class="feat"><span class="c">✓</span>동마다 <span class="hl">3자리 한정 · 순위 롤링</span>(상단 교대 노출)<br><span class="c">✓</span><span class="hl">포스팅봇 자동홍보</span> (블로그·구글)<br><span class="c">✓</span>이벤트 배너 · 알바 구인 · 지도 핀</div></div>
+      <div class="plan excl"><div class="pltop"><div class="plname">프리미엄 광고 <span class="vf" style="background:var(--pink);color:#1a1020">독점</span></div><div class="plprice">월 30만<b>/월</b></div></div>
+        <div class="feat"><span class="c">✓</span>동마다 <span class="hl">1자리 독점 · 1위 고정</span>(롤링 위)<br><span class="c">✓</span><span class="hl">타겟 푸시 알림</span> — 근처 손님에게 바로<br><span class="c">✓</span>홈 메인 배너 + 포스팅봇 물량 ↑</div></div>
+      <button class="btn pink" onclick="toast('신청 접수! 담당자가 연락드려요')">자리 선점하기</button>
+      <div class="ulink" onclick="toast('자리 문의 010-4426-4972')">우리 동 남은 자리 문의 ›</div>
+    </div>
+  </section>
+
+  <!-- 업소 등록 -->
+  <section class="screen" id="register">
+    <div class="back" onclick="go('home')">‹ <span style="font-size:15px;font-weight:800">업소 등록</span></div>
+    <div class="pad">
+      <div class="sub" style="text-align:left;margin:0 0 16px">무료로 시작하고, 원하면 상단노출(프리미엄)로 올리세요. 신청하면 검수 후 <b style="color:#FF5CAA">우리 동 지도</b>에 노출됩니다.</div>
+      <div class="frm">
+        <div class="fld"><span class="flb">업소명 <b>*</b></span><input class="fin" id="rgName" placeholder="예: 블루문 라운지"></div>
+        <div class="fld"><span class="flb">지역 <b>*</b></span>
+          <div class="frow"><select class="fsel" id="rgCity" style="flex:1.2"></select><input class="fin" id="rgDong" placeholder="동 (예: 영통동)" style="flex:1"></div>
+          <span class="fhint">지역별로 노출돼요 — 손님이 '내 주변'에서 이 동 기준으로 찾습니다</span></div>
+        <div class="fld"><span class="flb">업종 <b>*</b></span><div class="fchips" id="rgCats"></div></div>
+        <div class="fld"><span class="flb">전화번호 <b>*</b></span><input class="fin" id="rgTel" placeholder="010-0000-0000" inputmode="tel"></div>
+        <div class="fld"><span class="flb">한줄 소개</span><input class="fin" id="rgDesc" placeholder="예: 편안한 분위기, 룸·홀 완비"></div>
+        <div class="fld"><span class="flb">대표 사진</span><div class="fup" onclick="toast('사진 업로드 (데모)')">＋ 사진 추가 (최대 5장)</div></div>
+        <div class="fld"><span class="flb">요금제</span>
+          <select class="fsel" id="rgPlan"><option>무료 — 기본 노출</option><option>베이직 (월 3.9만) — 상위노출</option><option>프리미엄 (월 9.9만) — 동 상단 3자리 + 자동홍보</option><option>프리미엄 광고 (월 30만) — 동 독점 1위 + 푸시</option></select>
+          <span class="fhint lk" onclick="go('plans')">요금제 자세히 보기 ›</span></div>
+        <button class="btn pink" onclick="submitReg()">등록 신청</button>
+        <div class="sub" style="margin:2px 0 20px">신청 후 24시간 내 검수 · 승인되면 지역 지도에 노출</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 손님 혜택/쿠폰 -->
+  <section class="screen" id="rewards">
+    <div class="back" onclick="go('profile')">‹ <span style="font-size:15px;font-weight:800">내 혜택·쿠폰</span></div>
+    <div class="pad">
+      <div class="psum">뿅 포인트<b id="rwPts">1,240P</b><span>앱으로 방문·전화 1회마다 +50P 적립</span></div>
+      <div style="text-align:center;margin:16px 0 4px"><img src="byong_heart.png" style="height:72px"></div>
+      <button class="btn pink" onclick="drawCoupon()">🎁 뿅! 쿠폰 뽑기</button>
+      <div class="sub" style="margin:8px 0 2px">하루 1번 무료 뽑기 · 방문하면 추가 기회</div>
+      <div class="pfhd2">내 쿠폰 <span>보유</span></div>
+      <div id="couponList"></div>
+    </div>
+  </section>
+
+  <!-- 파트너 인트라넷 -->
+  <section class="screen" id="partner">
+    <div class="back" onclick="go('profile')">‹ <span style="font-size:15px;font-weight:800">파트너 센터</span></div>
+    <div class="pad">
+      <div class="psum">이번 달 예상 수당<b>32만원</b><span>확정 2건 · 진행 3건 · 입금 확인 후 지급</span></div>
+      <div class="pfhd2">동별 남은 자리 <span>영업 타겟</span></div>
+      <div class="slot"><div><div class="sn">수원 영통동</div><div class="sm">프리미엄 <b>2/3</b> · 독점 1위 <b>비어있음</b></div></div><div class="sgo" onclick="toast('영업 등록')">영업</div></div>
+      <div class="slot"><div><div class="sn">수원 권선동</div><div class="sm">프리미엄 <b>0/3</b> · 독점 1위 <b>비어있음</b></div></div><div class="sgo" onclick="toast('영업 등록')">영업</div></div>
+      <div class="slot"><div><div class="sn">부천 상동</div><div class="sm">프리미엄 <b>3/3 마감</b> · 독점 1위 비어있음</div></div><div class="sgo" onclick="toast('영업 등록')">영업</div></div>
+      <div class="pfhd2">내 영업 현황 <span>크로스체크</span></div>
+      <div id="saleList"></div>
+      <button class="btn pink" onclick="go('register')" style="margin-top:6px">새 업소 영업 등록</button>
+      <div class="sub" style="margin:12px 0 20px;text-align:center">업소 결제(입금) 확인 후 자동 귀속·정산</div>
+    </div>
+  </section>
+
+  <div class="recpop" id="recpop">
+    <div class="reccard">
+      <div class="recchar"><img src="yaong.png" alt=""><div class="bubble">여기 어때요? 이번 주 인기 급상승!</div></div>
+      <div class="reclabel">이번 주 인기 베스트 · 지금 뜨는 곳</div>
+      <div class="recvenue" onclick="openRec()">
+        <div class="recph" style="background:#3a2740"><span class="hot">인기</span></div>
+        <div class="recbd"><div class="recnm" id="recnm">—</div><div class="recmt" id="recmt"></div></div>
+      </div>
+      <div class="recbtns"><button class="btn ghost" onclick="closeRec()">닫기</button><button class="btn pink" onclick="openRec()">보러가기</button></div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* 회색(공개정보) 샘플은 지역별 동(洞) 단위로 하나씩 · 실제 상호 아님(교체용) */
+const V=[]; // 실제 업소는 byong_venues.json 에서 로드
+const CATS=['전체','룸','퍼블릭','셔츠룸','노래바','단란주점','라운지','바','7080'];
+const CATRANK={'룸':0,'퍼블릭':1,'셔츠룸':2,'노래바':3,'단란주점':4,'라운지':5,'바':6,'7080':7};
+const CHAR={'라운지':'dalto.png','룸':'dalto.png','퍼블릭':'dalto.png','단란주점':'dalto.png','셔츠룸':'dalto.png','노래바':'yaong.png','바':'yaong.png','7080':'yaong.png'};
+const charOf=c=>CHAR[c]||'byong.png';
+function phoStyle(v,ix){return v.photo?`background:linear-gradient(180deg,rgba(10,6,16,.12),rgba(10,6,16,.62)),url('${v.photo}');background-size:cover;background-position:center`:`background:${PHC[ix%PHC.length]}`;}
+let REGIONS=[];// 데이터에서 자동 구성
+const MODES=['도보','자동차','대중교통'];
+const CHARS=[['뿅이','#FF5CAA'],['취냥이','#C04A86'],['밤올빼미','#8A6FD0'],['달토끼','#6A6FD0'],['네온곰','#9A5CC0'],['보라','#4A4560']];
+let state={region:'경기 수원시',filter:'전체',lvl:'전체',venue:null,mode:'도보',pickOnly:false,char:'뿅이'};
+
+/* 인트로 BGM (사장님 녹음 뿅 테마) */
+var introBgm=new Audio('byong_song.mp3');introBgm.preload='auto';introBgm.volume=.85;var _au=0;
+function playSong(){try{introBgm.currentTime=0;var p=introBgm.play();if(p&&p.catch)p.catch(function(){});}catch(e){}}
+function stopSong(){try{introBgm.pause();introBgm.currentTime=0;}catch(e){}}
+/* 뿅! 효과음 (외부파일 없이 합성) */
+let actx;
+function boop(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();const t=actx.currentTime,o=actx.createOscillator(),o2=actx.createOscillator(),g=actx.createGain();o.type='sine';o2.type='triangle';o.frequency.setValueAtTime(480,t);o.frequency.exponentialRampToValueAtTime(1500,t+.07);o.frequency.exponentialRampToValueAtTime(1000,t+.22);o2.frequency.setValueAtTime(900,t);o2.frequency.exponentialRampToValueAtTime(1900,t+.07);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.46,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.34);o.connect(g);o2.connect(g);g.connect(actx.destination);o.start(t);o2.start(t);o.stop(t+.36);o2.stop(t+.36);}catch(e){}}
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelector('.app').scrollTop=0;window.scrollTo(0,0);
+ if(id==='home'){renderHome();showRec();}if(id==='detail')renderDetail();if(id==='region')renderRegion();if(id==='map')renderMap();if(id==='profile')renderProfile();if(id==='register')renderReg();if(id==='partner')renderPartner();if(id==='rewards')renderRewards();
+ id==='intro'?startIntro():stopIntro();}
+function replay(){const l=document.getElementById('introLogo');l.classList.remove('go');void l.offsetWidth;l.classList.add('go');}
+const INTRO_CHARS=['byong_pop.png','byong_annae.png','byong_sinnam.png'];
+let introIdx=0,introT=null,wmI=0,wmDir=1,wmT=null;
+function cycleChar(){const img=document.querySelector('#introLogo .introchar');if(!img)return;img.src=INTRO_CHARS[introIdx%INTRO_CHARS.length];introIdx++;replay();}
+function wmTick(){const ls=[...document.querySelectorAll('#wm span')];if(!ls.length)return;ls.forEach((s,i)=>s.classList.toggle('on',i===wmI));if(wmI+wmDir<0||wmI+wmDir>ls.length-1)wmDir*=-1;wmI+=wmDir;}
+function startIntro(){stopIntro();introIdx=0;cycleChar();introT=setInterval(cycleChar,1900);wmI=0;wmDir=1;wmTick();wmT=setInterval(wmTick,230);if(_au)playSong();}
+function stopIntro(){clearInterval(introT);introT=null;clearInterval(wmT);wmT=null;stopSong();}
+function toggleLoc(){const t=document.getElementById('tgl'),s=document.getElementById('tst');const on=t.classList.toggle('on');s.classList.toggle('on',on);s.textContent=on?'위치 켜짐':'위치 꺼짐';if(on)setTimeout(enableLoc,350);}
+function enableLoc(){state.region=REGIONS.length?REGIONS[0][0]:'경기 수원시';go('loading');setTimeout(()=>go('home'),1500);}
+function renderRegion(){document.getElementById('regionList').innerHTML=REGIONS.map(([r,c])=>`<div class="ritem ${r===state.region?'cur':''}" onclick="selRegion('${r}')">${r}<span class="c">${c||''}</span></div>`).join('');}
+function selRegion(r){state.region=r;go('home');}
+var rgCat='';
+function renderReg(){
+ const city=document.getElementById('rgCity');if(city&&!city.options.length)city.innerHTML=REGIONS.map(([r])=>`<option>${r}</option>`).join('');
+ const cc=document.getElementById('rgCats');if(cc&&!cc.children.length)cc.innerHTML=CATS.slice(1).map(c=>`<div class="fchip" onclick="selCat(this,'${c}')">${c}</div>`).join('');
+}
+function selCat(el,c){document.querySelectorAll('#rgCats .fchip').forEach(x=>x.classList.remove('on'));el.classList.add('on');rgCat=c;}
+function submitReg(){const n=(document.getElementById('rgName').value||'').trim();if(!n){toast('업소명을 입력해주세요');return;}if(!rgCat){toast('업종을 선택해주세요');return;}const city=document.getElementById('rgCity').value,dong=(document.getElementById('rgDong').value||'').trim();myDeals.unshift({n:n,dong:dong||city,cat:rgCat,status:'prog',label:'등록신청'});toast(`${n} 등록 신청 — 파트너 영업현황에 반영됨`);setTimeout(()=>go('partner'),1400);}
+/* 파트너 영업 현황 (기본 + 내가 등록한 업소) */
+let myDeals=[];
+const BASE_DEALS=[{n:'블루문 라운지',dong:'영통동',cat:'프리미엄 광고',status:'done',label:'계약·수당확정'},{n:'네온 하우스',dong:'영통동',cat:'미팅 예정',status:'prog',label:'진행중'},{n:'로얄 단란',dong:'권선동',cat:'다른 파트너 선점',status:'dup',label:'중복'}];
+function renderPartner(){const all=myDeals.concat(BASE_DEALS);document.getElementById('saleList').innerHTML=all.map(d=>`<div class="salerow"><div><div class="srn">${d.n}</div><div class="srm">${d.dong} · ${d.cat}</div></div><span class="stat ${d.status}">${d.label}</span></div>`).join('');}
+/* 손님 혜택/쿠폰 */
+let rwPoints=1240;
+let coupons=[{t:'첫 방문 서비스 안주',d:'첫 방문 전용'}];
+const CPOOL=[{t:'서비스 안주 1종',d:'사용시 제시'},{t:'맥주 1병 무료',d:'1인 1회'},{t:'룸 1시간 추가',d:'예약 시'},{t:'전 메뉴 10% 할인',d:'1회'},{t:'픽업 무료',d:'1회'},{t:'뿅 포인트 200P',d:'즉시 적립'}];
+function drawCoupon(){const c=CPOOL[Math.floor(Math.random()*CPOOL.length)];if(c.t.indexOf('200P')>=0){rwPoints+=200;}else{coupons.unshift({t:c.t,d:c.d});}toast('🎉 '+c.t+' 당첨!');renderRewards();}
+function renderRewards(){document.getElementById('rwPts').textContent=rwPoints.toLocaleString()+'P';const cl=document.getElementById('couponList');cl.innerHTML=coupons.length?coupons.map(c=>`<div class="cpn"><div><div class="cpt">${c.t}</div><div class="cpd">${c.d}</div></div><div class="cpu" onclick="toast('쿠폰 사용 — 사장님이 확인')">사용</div></div>`).join(''):'<div class="sub" style="text-align:left">아직 쿠폰이 없어요 · 위에서 뽑아보세요</div>';}
+function renderHome(){
+ document.getElementById('homeLoc').innerHTML=state.region+' <span>▾</span>';
+ document.getElementById('chips').innerHTML=CATS.map(c=>`<div class="chip ${c===state.filter?'on':''}" onclick="setFilter('${c}')">${c}</div>`).join('');
+ if(!VLOADED){document.getElementById('homeBody').innerHTML='<div class="sub" style="padding:60px 0;text-align:center">업소 정보를 불러오는 중…</div>';return;}
+ const f=state.filter, show=V.filter(v=>v.region===state.region&&(f==='전체'||v.cat===f));
+ const best=show.filter(v=>v.best).sort((a,b)=>((a.photo?0:1)-(b.photo?0:1))||((CATRANK[a.cat]??9)-(CATRANK[b.cat]??9))||((b.phone?1:0)-(a.phone?1:0))), rest=show.filter(v=>!v.best);
+ let h='';
+ if(best.length){h+=`<div class="sect p">🔥 ${state.region} · 이번 주 인기 베스트</div><div class="list">`;
+  best.forEach((v,ix)=>{const i=V.indexOf(v);h+=`<div class="paid" onclick="openV(${i})"><div class="pho" style="${phoStyle(v,ix)}"><span class="rankb">${ix+1}</span><span class="evt">이번 주 인기</span></div><div class="pbody"><div class="pnm">${v.n}</div><div class="pmt">${v.cat} · ${v.dong} · <span class="liv">영업중</span>${v.phone?' · '+v.phone:''}</div></div></div>`;});
+  h+='</div>';}
+ if(rest.length){h+=`<div class="sect g">주변 업소 · 공개정보 (${rest.length})</div><div class="list">`;
+  rest.forEach(v=>{const i=V.indexOf(v);h+=`<div class="free" onclick="openV(${i})"><div class="fth"><img src="${charOf(v.cat)}"></div><div><div class="fnm">${v.n}</div><div class="fmt">${v.cat} · ${v.dong}${v.phone?' · '+v.phone:''}</div><div class="own" onclick="event.stopPropagation();go('register')">사장님이세요? 무료 등록 ›</div></div></div>`;});
+  h+='</div>';}
+ if(!show.length)h='<div style="padding:44px 22px;text-align:center"><img src="byong.png" style="width:128px;opacity:.92"><div class="sect g" style="margin-top:12px">이 지역·업종 정보가 없어요</div></div>';
+ document.getElementById('homeBody').innerHTML=h;
+}
+function setFilter(t){state.filter=t;renderHome();}
+function setLvl(l){state.lvl=l;renderHome();}
+function openV(i){state.venue=V[i];state.venueIdx=i;go('detail');}
+let favs=[];
+function isFav(i){return favs.indexOf(i)>=0;}
+function toggleFav(i){const k=favs.indexOf(i);if(k<0){favs.push(i);toast('찜했어요 · 내정보에 저장');}else favs.splice(k,1);renderDetail();}
+function renderDetail(){
+ const v=state.venue;let h=`<div class="favbtn ${isFav(state.venueIdx)?'on':''}" onclick="toggleFav(${state.venueIdx})">${isFav(state.venueIdx)?'♥':'♡'}</div>`;
+ if(v.paid){
+  h+=`<div class="dhero" style="background:${v.c1}">사진 영역 (업주 등록)</div>
+   <div class="dwrap"><div class="dnm">${v.n} ${v.cert?'<span class="vf">인증</span>':''}</div>
+   <div class="dmt">${v.cat} · <span class="liv">영업중</span> · ${v.dist} · ${v.price}</div>
+   <div class="drow"><div class="k">영업시간</div><div class="v">${v.hours}</div></div>
+   <div class="drow"><div class="k">주소</div><div class="v">${v.addr}</div></div>
+   <div class="drow"><div class="k">예약</div><div class="v">오픈카톡 상담</div></div>
+   ${v.job?'<div class="job"><div><div class="jt">알바 모집 중</div><div class="js">홀 · 서빙 · 매니저 — 지금 지원</div></div><div style="color:var(--pink);font-size:22px">›</div></div>':''}
+   <div class="dbtns"><button class="btn ghost" onclick="toast('길찾기 연결')">길찾기</button><button class="btn pink" onclick="toast('전화 연결')">전화</button></div></div>`;
+ }else{
+  h+=`<div class="dhero" style="${v.photo?`background:linear-gradient(180deg,rgba(10,6,16,.08),rgba(10,6,16,.5)),url('${v.photo}');background-size:cover;background-position:center`:'background:#201c2e'};display:flex;align-items:center;justify-content:center;position:relative">${v.photo?'':`<img src="${charOf(v.cat)}">`}${v.best?'<span class="evt" style="position:absolute;left:12px;top:12px">🔥 이번 주 인기 베스트</span>':''}</div>
+   <div class="dwrap"><div class="dnm">${v.n}</div>
+   <div class="dmt">${v.cat} · ${v.dong} · <span class="liv">영업중</span></div>
+   <div class="drow"><div class="k">주소</div><div class="v">${v.addr}</div></div>
+   <div class="drow"><div class="k">전화</div><div class="v">${v.phone||'공개정보 기준'}</div></div>
+   ${v.phone?`<div class="dbtns"><button class="btn ghost" onclick="route('${v.n}')">길찾기</button><button class="btn pink" onclick="callv('${v.n}')">전화하기</button></div>`:''}
+   <div class="owner"><div class="ot">이 업소 사장님이세요?</div>
+   <div class="os">무료로 등록하면 사진·영업시간·전화 버튼이 바로 추가돼요. 유료 전환 시 상위노출·구인·자동홍보까지.</div>
+   <div class="ob" onclick="go('register')">무료로 내 업소 꾸미기 ›</div></div></div>`;
+ }
+ document.getElementById('detailBody').innerHTML=h;
+}
+function tmin(dist,mode){const km=parseFloat(dist);if(mode==='도보')return Math.round(km*13);if(mode==='자동차')return Math.max(2,Math.round(km*3));return Math.round(km*9+4);}
+function setMode(m){state.mode=m;renderMap();}
+function togPick(){state.pickOnly=!state.pickOnly;renderMap();}
+function renderMap(){
+ document.getElementById('mapLoc').innerHTML=state.region+' <span>▾</span>';
+ document.getElementById('mseg').innerHTML=MODES.map(m=>`<div class="${m===state.mode?'on':''}" onclick="setMode('${m}')">${m}</div>`).join('');
+ document.getElementById('pck').className='pck'+(state.pickOnly?' on':'');
+ let list=V.filter(v=>v.region===state.region&&(!state.pickOnly||v.pickup));
+ list=list.slice().sort((a,b)=>parseFloat(a.dist)-parseFloat(b.dist)).slice(0,40);
+ let h='';
+ list.forEach(v=>{const i=V.indexOf(v);const t=tmin(v.dist,state.mode);
+  h+=`<div class="mrow"><div class="mi"><div class="mn">${v.n} ${v.pickup?'<span class="pkb">픽업</span>':''}</div><div class="mm">${v.cat} · ${v.dist}${v.paid?' · <span class="liv">영업중</span>':''}</div></div><div class="mtime"><div class="tt">${t}분</div><div class="mbtns"><div class="tg" onclick="route('${v.n}')">길찾기 ›</div>${v.pickup?`<div class="tgc" onclick="callv('${v.n}')">전화하기</div>`:''}</div></div></div>`;});
+ if(!list.length)h='<div class="sect g" style="padding:30px 22px;text-align:center">픽업 가능 업체가 없어요</div>';
+ document.getElementById('mapList').innerHTML=h;
+}
+function route(n){toast('네이버지도 앱으로 길찾기 · '+state.mode+' ('+n+')');}
+function callv(n){toast('전화 연결 · '+n+' — 업주에게 픽업 요청');}
+function renderProfile(){
+ const fs=document.getElementById('favsec');
+ if(favs.length){fs.innerHTML='<div class="favlist">'+favs.map(i=>{const v=V[i];return `<div class="favitem" onclick="openV(${i})"><div class="fth"><img src="${charOf(v.cat)}"></div><div><div class="fnm">${v.n} ${i===0?'<span class="reg">단골</span>':''}</div><div class="fmt">${v.cat} · ${v.dist}</div></div></div>`;}).join('')+'</div>';}
+ else{fs.innerHTML='<div class="favempty"><img src="byong_heart.png" alt=""><div>하트 눌러 마음에 든 곳을 모아보세요</div></div>';}
+ document.getElementById('cgrid').innerHTML=CHARS.map(([nm,c])=>`<div class="cchar ${nm===state.char?'on':''}" onclick="selChar('${nm}')"><div class="cav"><div class="face" style="background:${c}"><span class="eye"></span><span class="eye"></span></div><div class="cchk">✓</div></div><div class="cnm">${nm}</div></div>`).join('');
+}
+function selChar(nm){state.char=nm;renderProfile();}
+let recShown=false,recIdx=0;
+function showRec(){if(recShown||!VLOADED)return;const b=V.find(v=>v.region===state.region&&v.best);if(!b)return;recShown=true;recIdx=V.indexOf(b);
+ document.getElementById('recnm').textContent=b.n;
+ document.getElementById('recmt').innerHTML=b.cat+' · '+b.dong+' · <span class="liv">영업중</span>';
+ setTimeout(()=>{var r=document.getElementById('recpop');if(r)r.classList.add('on');},800);}
+function closeRec(){var r=document.getElementById('recpop');if(r)r.classList.remove('on');}
+function openRec(){closeRec();openV(recIdx);}
+let tmr;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(tmr);tmr=setTimeout(()=>t.classList.remove('show'),1800);}
+/* 실제 업소 로드 (byong_venues.json) */
+const PHC=['#3a2740','#2a2e4a','#3a2a2a','#2b3a33','#33294a','#2a3340'];
+let VLOADED=false;
+function promoteBest(){const regs=[...new Set(V.map(v=>v.region))];regs.forEach(r=>{const inR=V.filter(v=>v.region===r);const ranked=inR.slice().sort((a,b)=>((a.photo?0:1)-(b.photo?0:1))||((CATRANK[a.cat]??9)-(CATRANK[b.cat]??9))||((b.phone?1:0)-(a.phone?1:0)));ranked.slice(0,5).forEach(v=>v.best=true);});}
+function _applyVenues(list){list.forEach(v=>{v.paid=false;v.dist=(0.3+Math.random()*2.6).toFixed(1)+'km';V.push(v);});REGIONS=[...new Set(V.map(v=>v.region))].map(r=>[r,'']);if(REGIONS.length)state.region=REGIONS.some(([r])=>r===state.region)?state.region:REGIONS[0][0];promoteBest();VLOADED=true;if(document.getElementById('home').classList.contains('active')){renderHome();showRec();}}
+if(window.__VENUES__){_applyVenues(window.__VENUES__);}
+else{fetch('byong_venues.json').then(r=>r.json()).then(_applyVenues).catch(e=>{VLOADED=true;});}
+
+startIntro();
+/* 모바일 자동재생 차단 해제 — 첫 터치에 소리 켜고 즉시 뿅 */
+function _unlock(){_au=1;if(document.getElementById('intro').classList.contains('active'))playSong();document.removeEventListener('pointerdown',_unlock);document.removeEventListener('touchstart',_unlock);}
+document.addEventListener('pointerdown',_unlock,{once:true});
+document.addEventListener('touchstart',_unlock,{once:true});
+/* PWA: 홈화면 설치·오프라인 */
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+</script>
+</body></html>
