@@ -511,9 +511,9 @@
 <script>
 /* 회색(공개정보) 샘플은 지역별 동(洞) 단위로 하나씩 · 실제 상호 아님(교체용) */
 const V=[]; // 실제 업소는 byong_venues.json 에서 로드
-const CATS=['전체','룸','퍼블릭','셔츠룸','노래바','단란주점','라운지','바','7080'];
-const CATRANK={'룸':0,'퍼블릭':1,'셔츠룸':2,'노래바':3,'단란주점':4,'라운지':5,'바':6,'7080':7};
-const CHAR={'라운지':'dalto.png','룸':'dalto.png','퍼블릭':'dalto.png','단란주점':'dalto.png','셔츠룸':'dalto.png','노래바':'yaong.png','바':'yaong.png','7080':'yaong.png'};
+const CATS=['전체','룸살롱','퍼블릭','셔츠룸','노래바','단란주점','라운지'];
+const CATRANK={'룸살롱':0,'퍼블릭':1,'셔츠룸':2,'노래바':3,'단란주점':4,'라운지':5};
+const CHAR={'라운지':'dalto.png','룸살롱':'dalto.png','퍼블릭':'dalto.png','단란주점':'dalto.png','셔츠룸':'dalto.png','노래바':'yaong.png'};
 const charOf=c=>CHAR[c]||'byong.png';
 function phoStyle(v,ix){return v.photo?`background:linear-gradient(180deg,rgba(10,6,16,.12),rgba(10,6,16,.62)),url('${v.photo}');background-size:cover;background-position:center`:`background:${PHC[ix%PHC.length]}`;}
 let REGIONS=[];// 데이터에서 자동 구성
