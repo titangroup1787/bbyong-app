@@ -515,7 +515,7 @@ const CATS=['전체','룸살롱','퍼블릭','셔츠룸','노래바','단란주�
 const CATRANK={'룸살롱':0,'퍼블릭':1,'셔츠룸':2,'노래바':3,'단란주점':4,'라운지':5};
 const CHAR={'라운지':'dalto.png','룸살롱':'dalto.png','퍼블릭':'dalto.png','단란주점':'dalto.png','셔츠룸':'dalto.png','노래바':'yaong.png'};
 const charOf=c=>CHAR[c]||'byong.png';
-function phoStyle(v,ix){const pu=photoUrl(v,800);return pu?`background:linear-gradient(180deg,rgba(10,6,16,.10),rgba(10,6,16,.66)),url('${pu}');background-size:cover;background-position:center`:`background:${catBg(v)}`;}
+function phoStyle(v,ix){const u=photoUrl(v,800)||interiorSrc(v);return `background:linear-gradient(180deg,rgba(10,6,16,.10),rgba(10,6,16,.66)),url('${u}');background-size:cover;background-position:center`;}
 let REGIONS=[];// 데이터에서 자동 구성
 const MODES=['도보','자동차','대중교통'];
 const CHARS=[['뿅이','#FF5CAA'],['취냥이','#C04A86'],['밤올빼미','#8A6FD0'],['달토끼','#6A6FD0'],['네온곰','#9A5CC0'],['보라','#4A4560']];
@@ -567,10 +567,10 @@ function renderHome(){
  const best=show.filter(v=>v.best).sort((a,b)=>((a.photoName?0:1)-(b.photoName?0:1))||((CATRANK[a.cat]??9)-(CATRANK[b.cat]??9))||((b.phone?1:0)-(a.phone?1:0))), rest=show.filter(v=>!v.best);
  let h='';
  if(best.length){h+=`<div class="sect p">🔥 ${state.region} · 이번 주 인기 베스트</div><div class="list">`;
-  best.forEach((v,ix)=>{const i=V.indexOf(v);const ac=catAcc(v);const np=!v.photoName;h+=`<div class="paid" onclick="openV(${i})"><div class="pho" style="${phoStyle(v,ix)}">${np?`<span style="position:absolute;right:16px;top:50%;transform:translateY(-50%);text-align:right;line-height:1.08"><span style="display:block;font-size:27px;font-weight:800;letter-spacing:-.6px;color:rgba(255,255,255,.94)">${v.cat}</span><span style="display:block;margin-top:5px;font-size:9px;font-weight:800;letter-spacing:5px;color:${ac}">BBYONG</span></span><span style="position:absolute;right:16px;bottom:14px;width:30px;height:2px;border-radius:2px;background:${ac};opacity:.9"></span>`:`<span style="position:absolute;right:9px;bottom:8px;font-size:9px;color:rgba(255,255,255,.72);background:rgba(0,0,0,.4);padding:2px 7px;border-radius:7px;max-width:160px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">사진 ${photoAttr(v)}</span>`}<span class="rankb">${ix+1}</span><span class="evt">이번 주 인기</span></div><div class="pbody"><div class="pnm">${v.n}</div><div class="pmt">${v.cat} · ${v.dong} · <span class="liv">영업중</span>${v.phone?' · '+v.phone:''}</div></div></div>`;});
+  best.forEach((v,ix)=>{const i=V.indexOf(v);const ac=catAcc(v);const np=!v.photoName;h+=`<div class="paid" onclick="openV(${i})"><div class="pho" style="${phoStyle(v,ix)}">${np?`<span style="position:absolute;right:9px;top:8px;font-size:9px;font-weight:900;letter-spacing:1px;color:rgba(255,255,255,.82);text-shadow:0 1px 4px rgba(0,0,0,.6)">BBYONG</span>`:`<span style="position:absolute;right:9px;bottom:8px;font-size:9px;color:rgba(255,255,255,.72);background:rgba(0,0,0,.4);padding:2px 7px;border-radius:7px;max-width:160px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">사진 ${photoAttr(v)}</span>`}<span class="rankb">${ix+1}</span><span class="evt">이번 주 인기</span></div><div class="pbody"><div class="pnm">${v.n}</div><div class="pmt">${v.cat} · ${v.dong} · <span class="liv">영업중</span>${v.phone?' · '+v.phone:''}</div></div></div>`;});
   h+='</div>';}
  if(rest.length){h+=`<div class="sect g">주변 업소 · 공개정보 (${rest.length})</div><div class="list">`;
-  rest.forEach(v=>{const i=V.indexOf(v);const tpu=photoUrl(v,220);h+=`<div class="free" onclick="openV(${i})"><div class="fth"${tpu?` style="background:url('${tpu}') center/cover"`:''}>${tpu?'':`<img src="${charOf(v.cat)}">`}</div><div><div class="fnm">${v.n}</div><div class="fmt">${v.cat} · ${v.dong}${v.phone?' · '+v.phone:''}</div><div class="own" onclick="event.stopPropagation();go('register')">사장님이세요? 무료 등록 ›</div></div></div>`;});
+  rest.forEach(v=>{const i=V.indexOf(v);const tpu=photoUrl(v,220)||interiorSrc(v);h+=`<div class="free" onclick="openV(${i})"><div class="fth" style="background:url('${tpu}') center/cover"></div><div><div class="fnm">${v.n}</div><div class="fmt">${v.cat} · ${v.dong}${v.phone?' · '+v.phone:''}</div><div class="own" onclick="event.stopPropagation();go('register')">사장님이세요? 무료 등록 ›</div></div></div>`;});
   h+='</div>';}
  if(!show.length)h='<div style="padding:44px 22px;text-align:center"><img src="byong.png" style="width:128px;opacity:.92"><div class="sect g" style="margin-top:12px">이 지역·업종 정보가 없어요</div></div>';
  document.getElementById('homeBody').innerHTML=h;
@@ -594,7 +594,7 @@ function renderDetail(){
    <div class="dbtns"><button class="btn ghost" onclick="toast('길찾기 연결')">길찾기</button><button class="btn pink" onclick="toast('전화 연결')">전화</button></div></div>`;
  }else{
   const dpu=photoUrl(v,1000);
-  h+=`<div class="dhero" style="${dpu?`background:linear-gradient(180deg,rgba(10,6,16,.08),rgba(10,6,16,.5)),url('${dpu}');background-size:cover;background-position:center`:catBg(v)};display:flex;align-items:center;justify-content:center;position:relative">${dpu?'':`<img src="${charOf(v.cat)}">`}${dpu?`<span style="position:absolute;right:10px;bottom:9px;font-size:9px;color:rgba(255,255,255,.75);background:rgba(0,0,0,.42);padding:2px 7px;border-radius:7px">사진 ${photoAttr(v)}</span>`:''}${v.best?'<span class="evt" style="position:absolute;left:12px;top:12px">🔥 이번 주 인기 베스트</span>':''}</div>
+  h+=`<div class="dhero" style="${dpu?`background:linear-gradient(180deg,rgba(10,6,16,.08),rgba(10,6,16,.5)),url('${dpu}')`:`background:linear-gradient(180deg,rgba(10,6,16,.12),rgba(10,6,16,.55)),url('${interiorSrc(v)}')`};background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;position:relative">${dpu?`<span style="position:absolute;right:10px;bottom:9px;font-size:9px;color:rgba(255,255,255,.75);background:rgba(0,0,0,.42);padding:2px 7px;border-radius:7px">사진 ${photoAttr(v)}</span>`:`<span style="position:absolute;right:10px;bottom:9px;font-size:9px;font-weight:900;letter-spacing:1px;color:rgba(255,255,255,.8);text-shadow:0 1px 4px #000">BBYONG</span>`}${v.best?'<span class="evt" style="position:absolute;left:12px;top:12px">🔥 이번 주 인기 베스트</span>':''}</div>
    <div class="dwrap"><div class="dnm">${v.n}</div>
    <div class="dmt">${v.cat} · ${v.dong} · <span class="liv">영업중</span></div>
    <div class="drow"><div class="k">주소</div><div class="v">${v.addr}</div></div>
@@ -646,6 +646,15 @@ function photoUrl(v,w){return v.photoName?`https://places.googleapis.com/v1/${v.
 function photoAttr(v){return v.photoAttr?v.photoAttr:'구글 지도';}
 function catAcc(v){return CATACC[v.cat]||'#8a6ad0';}
 function catBg(v){const a=catAcc(v);return `radial-gradient(135% 105% at 84% 10%, ${a}3d, transparent 54%), linear-gradient(165deg,#16111d,#0b0810)`;}
+/* AI 인테리어 폴백 풀 (실사진 없는 업소용) */
+const _G=(n)=>['o','warm','cool','mag'].flatMap(g=>['a','b'].map(f=>`store/interiors/${n}_${g}_${f}.jpg`));
+const INT_ROOM=[..._G('room'),..._G('roomb')];
+const INT_BAR=_G('bar');
+const INT_KARA=[..._G('roomb'),'store/interiors/bar_mag_a.jpg','store/interiors/bar_cool_b.jpg'];
+const _BARSET=new Set(['라운지','퍼블릭','호스트바','와인바','바','칵테일바']);
+function _hash(s){let h=0;s=s||'x';for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h;}
+function intPool(v){const c=v.cat||'';if(c.indexOf('노래')>=0||c.indexOf('감성')>=0||c.indexOf('클럽')>=0)return INT_KARA;if(_BARSET.has(c))return INT_BAR;return INT_ROOM;}
+function interiorSrc(v){const p=intPool(v);return p[_hash(v.n)%p.length];}
 let VLOADED=false;
 function promoteBest(){const regs=[...new Set(V.map(v=>v.region))];regs.forEach(r=>{const inR=V.filter(v=>v.region===r);const ranked=inR.slice().sort((a,b)=>((a.photoName?0:1)-(b.photoName?0:1))||((CATRANK[a.cat]??9)-(CATRANK[b.cat]??9))||((b.phone?1:0)-(a.phone?1:0)));ranked.slice(0,5).forEach(v=>v.best=true);});}
 function _applyVenues(list){list.forEach(v=>{v.paid=false;v.dist=(0.3+Math.random()*2.6).toFixed(1)+'km';V.push(v);});REGIONS=[...new Set(V.map(v=>v.region))].map(r=>[r,'']);if(REGIONS.length)state.region=REGIONS.some(([r])=>r===state.region)?state.region:REGIONS[0][0];promoteBest();VLOADED=true;if(document.getElementById('home').classList.contains('active')){renderHome();showRec();}}
